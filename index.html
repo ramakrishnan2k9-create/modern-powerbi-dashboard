@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Build a Classic Power BI Report: Excel, CSV & Google Sheets — Complete Guide</title>
+<meta name="description" content="Step-by-step guide to creating a classic Power BI report with modern charts, KPI cards, and auto-refresh from Excel, CSV, or Google Sheets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #0f0f0f;
+  --ink-2: #3a3a3a;
+  --ink-3: #6b6b6b;
+  --ink-4: #9a9a9a;
+  --surface: #ffffff;
+  --surface-2: #f7f6f3;
+  --surface-3: #eeede8;
+  --accent: #f2c832;
+  --accent-dark: #c9a010;
+  --blue: #1a56db;
+  --blue-light: #e8f0fe;
+  --teal: #0d9488;
+  --teal-light: #e0f5f3;
+  --coral: #e84c3d;
+  --coral-light: #fdecea;
+  --green: #16a34a;
+  --green-light: #dcfce7;
+  --purple: #7c3aed;
+  --purple-light: #ede9fe;
+  --border: #e2e1dc;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --font-display: 'DM Serif Display', Georgia, serif;
+  --font-body: 'Sora', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Hero ── */
+.hero {
+  background: var(--ink);
+  color: var(--surface);
+  padding: 72px 40px 60px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 60px,
+    rgba(255,255,255,.025) 60px,
+    rgba(255,255,255,.025) 61px
+  ),
+  repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 60px,
+    rgba(255,255,255,.025) 60px,
+    rgba(255,255,255,.025) 61px
+  );
+}
+.hero-inner { max-width: 860px; margin: 0 auto; position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--accent); color: var(--ink);
+  font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 20px; margin-bottom: 28px;
+}
+.hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 58px);
+  line-height: 1.1;
+  color: var(--surface);
+  margin-bottom: 20px;
+  max-width: 720px;
+}
+.hero h1 em { color: var(--accent); font-style: italic; }
+.hero-sub {
+  font-size: 17px; color: rgba(255,255,255,.7);
+  max-width: 560px; line-height: 1.65; margin-bottom: 36px;
+}
+.hero-meta {
+  display: flex; gap: 28px; flex-wrap: wrap;
+  font-size: 13px; color: rgba(255,255,255,.5);
+  border-top: 1px solid rgba(255,255,255,.1);
+  padding-top: 24px;
+}
+.hero-meta strong { color: rgba(255,255,255,.85); font-weight: 500; }
+
+/* ── Layout ── */
+.page { max-width: 860px; margin: 0 auto; padding: 0 40px 80px; }
+
+/* ── TOC ── */
+.toc {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 28px 32px;
+  margin: 48px 0;
+}
+.toc-title {
+  font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--ink-3); margin-bottom: 16px;
+}
+.toc ol { padding-left: 20px; }
+.toc li { margin-bottom: 8px; }
+.toc a {
+  color: var(--blue); text-decoration: none; font-size: 14px; font-weight: 500;
+  transition: color .2s;
+}
+.toc a:hover { color: var(--ink); text-decoration: underline; }
+
+/* ── Section ── */
+.section { margin-top: 64px; }
+.section-tag {
+  display: inline-block;
+  font-size: 11px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase;
+  color: var(--blue); background: var(--blue-light);
+  padding: 4px 12px; border-radius: 20px; margin-bottom: 14px;
+}
+.section-tag.teal { color: var(--teal); background: var(--teal-light); }
+.section-tag.coral { color: var(--coral); background: var(--coral-light); }
+.section-tag.green { color: var(--green); background: var(--green-light); }
+.section-tag.purple { color: var(--purple); background: var(--purple-light); }
+
+h2 {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3.5vw, 36px);
+  line-height: 1.2;
+  color: var(--ink);
+  margin-bottom: 16px;
+}
+h3 {
+  font-size: 19px; font-weight: 600; color: var(--ink);
+  margin-top: 36px; margin-bottom: 12px;
+  padding-left: 14px;
+  border-left: 3px solid var(--accent);
+}
+h4 {
+  font-size: 15px; font-weight: 600; color: var(--ink-2);
+  margin-top: 24px; margin-bottom: 8px;
+  text-transform: uppercase; letter-spacing: .6px;
+}
+p { color: var(--ink-2); margin-bottom: 16px; font-size: 15.5px; }
+
+/* ── Steps ── */
+.steps { counter-reset: step; margin: 28px 0; }
+.step {
+  counter-increment: step;
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 0 18px;
+  margin-bottom: 28px;
+  position: relative;
+}
+.step::before {
+  content: counter(step);
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  width: 44px; height: 44px;
+  background: var(--ink);
+  color: var(--accent);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 15px;
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+  position: relative; z-index: 1;
+}
+.step-title {
+  font-size: 16px; font-weight: 600; color: var(--ink);
+  padding-top: 10px; margin-bottom: 6px;
+}
+.step-body { font-size: 14.5px; color: var(--ink-3); grid-column: 2; }
+.step-body p { font-size: 14.5px; margin-bottom: 10px; }
+
+/* ── Code blocks ── */
+.code-block {
+  background: #0f0f0f;
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin: 16px 0 24px;
+  overflow-x: auto;
+  position: relative;
+}
+.code-label {
+  position: absolute; top: 10px; right: 12px;
+  font-size: 10px; font-weight: 600; letter-spacing: .8px;
+  text-transform: uppercase; color: rgba(255,255,255,.3);
+}
+code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.8;
+  color: #e2e1dc;
+  display: block;
+  white-space: pre;
+}
+code .kw { color: #f2c832; }
+code .fn { color: #82d7ff; }
+code .str { color: #a5f3a5; }
+code .cm { color: #666; font-style: italic; }
+code .val { color: #ff9f7a; }
+
+/* Inline code */
+.inline-code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  background: var(--surface-3);
+  color: var(--coral);
+  padding: 2px 7px;
+  border-radius: 5px;
+}
+
+/* ── Callouts ── */
+.callout {
+  display: flex; gap: 16px; align-items: flex-start;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin: 20px 0;
+}
+.callout-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+.callout-body { font-size: 14px; color: var(--ink-2); line-height: 1.65; }
+.callout-body strong { font-weight: 600; color: var(--ink); }
+.callout.tip { background: var(--blue-light); border-left: 3px solid var(--blue); }
+.callout.warn { background: #fffbeb; border-left: 3px solid #f59e0b; }
+.callout.success { background: var(--green-light); border-left: 3px solid var(--green); }
+.callout.note { background: var(--purple-light); border-left: 3px solid var(--purple); }
+
+/* ── KPI showcase ── */
+.kpi-showcase {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px; margin: 24px 0;
+}
+.kpi-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px 18px;
+  position: relative;
+  overflow: hidden;
+}
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+}
+.kpi-card.blue::before { background: var(--blue); }
+.kpi-card.teal::before { background: var(--teal); }
+.kpi-card.green::before { background: var(--green); }
+.kpi-card.coral::before { background: var(--coral); }
+.kpi-card.purple::before { background: var(--purple); }
+.kpi-card.amber::before { background: var(--accent-dark); }
+
+.kpi-icon { font-size: 22px; margin-bottom: 10px; }
+.kpi-label { font-size: 11px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+.kpi-value { font-family: var(--font-mono); font-size: 24px; font-weight: 500; color: var(--ink); }
+.kpi-hint { font-size: 12px; color: var(--ink-4); margin-top: 4px; }
+.kpi-badge {
+  display: inline-block; font-size: 11px; font-weight: 600;
+  padding: 2px 7px; border-radius: 4px; margin-top: 6px;
+}
+.up { background: var(--green-light); color: var(--green); }
+.down { background: var(--coral-light); color: var(--coral); }
+
+/* ── Comparison table ── */
+.compare-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 13.5px; }
+.compare-table th {
+  background: var(--ink); color: var(--accent);
+  font-size: 11px; font-weight: 600; letter-spacing: .8px; text-transform: uppercase;
+  padding: 12px 14px; text-align: left;
+}
+.compare-table th:first-child { border-radius: 8px 0 0 0; }
+.compare-table th:last-child { border-radius: 0 8px 0 0; }
+.compare-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.compare-table tr:last-child td { border-bottom: none; }
+.compare-table tr:nth-child(even) td { background: var(--surface-2); }
+.compare-table .yes { color: var(--green); font-weight: 600; }
+.compare-table .no { color: var(--coral); font-weight: 600; }
+.compare-table .partial { color: #d97706; font-weight: 600; }
+
+/* ── Visual step diagram ── */
+.flow-diagram {
+  display: flex; align-items: stretch; gap: 0;
+  margin: 28px 0; overflow-x: auto;
+}
+.flow-step {
+  flex: 1; min-width: 130px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 14px;
+  text-align: center;
+  position: relative;
+}
+.flow-step::after {
+  content: '→';
+  position: absolute;
+  right: -14px; top: 50%; transform: translateY(-50%);
+  font-size: 18px; color: var(--ink-4); z-index: 1;
+}
+.flow-step:last-child::after { display: none; }
+.flow-step-num {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--ink); color: var(--accent);
+  font-size: 13px; font-weight: 700; font-family: var(--font-mono);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 10px;
+}
+.flow-step-title { font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+.flow-step-sub { font-size: 11px; color: var(--ink-4); }
+
+/* ── Pill tags ── */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+.tag {
+  font-size: 12px; font-weight: 500;
+  padding: 5px 13px; border-radius: 20px;
+  border: 1px solid var(--border); color: var(--ink-3);
+  background: var(--surface-2);
+}
+.tag.active { background: var(--ink); color: var(--accent); border-color: var(--ink); }
+
+/* ── DAX Formula card ── */
+.formula-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin: 20px 0;
+}
+.formula-header {
+  background: var(--surface-2);
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+  display: flex; justify-content: space-between; align-items: center;
+}
+.formula-name { font-weight: 600; font-size: 14px; color: var(--ink); }
+.formula-badge {
+  font-size: 11px; font-weight: 600; letter-spacing: .5px;
+  padding: 3px 9px; border-radius: 4px;
+  background: var(--accent); color: var(--ink);
+}
+.formula-body { padding: 0; }
+.formula-desc { padding: 14px 18px 0; font-size: 13.5px; color: var(--ink-3); }
+
+/* ── Chart mock ── */
+.chart-mock {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  margin: 24px 0;
+}
+.chart-mock-title { font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 16px; text-transform: uppercase; letter-spacing: .5px; }
+.bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 100px; }
+.bar {
+  flex: 1; border-radius: 5px 5px 0 0;
+  display: flex; align-items: flex-end; justify-content: center;
+  padding-bottom: 4px; font-size: 10px; font-weight: 600; color: white;
+  min-width: 28px;
+}
+.bar-labels { display: flex; gap: 8px; margin-top: 6px; }
+.bar-label { flex: 1; text-align: center; font-size: 10px; color: var(--ink-4); min-width: 28px; }
+
+/* ── Divider ── */
+.divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 56px 0;
+}
+
+/* ── Highlight box ── */
+.highlight {
+  background: var(--ink);
+  color: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 32px 36px;
+  margin: 32px 0;
+}
+.highlight h3 {
+  border-left-color: var(--accent);
+  color: var(--accent);
+  font-size: 18px; margin-top: 0; padding-left: 14px;
+}
+.highlight p { color: rgba(255,255,255,.75); font-size: 14.5px; }
+
+/* ── Checklist ── */
+.checklist { list-style: none; padding: 0; margin: 16px 0; }
+.checklist li {
+  display: flex; gap: 10px; align-items: flex-start;
+  font-size: 14.5px; color: var(--ink-2);
+  padding: 8px 0; border-bottom: 1px solid var(--surface-3);
+}
+.checklist li:last-child { border-bottom: none; }
+.checklist li::before {
+  content: '✓';
+  color: var(--green); font-weight: 700; font-size: 13px;
+  background: var(--green-light);
+  width: 22px; height: 22px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+
+/* ── Sub-list ── */
+ul.body-list { padding-left: 22px; margin: 12px 0 16px; }
+ul.body-list li { color: var(--ink-2); font-size: 14.5px; margin-bottom: 8px; }
+ul.body-list li strong { color: var(--ink); }
+
+/* ── Footer ── */
+.footer {
+  background: var(--ink);
+  color: rgba(255,255,255,.5);
+  font-size: 13px;
+  padding: 32px 40px;
+  text-align: center;
+}
+.footer strong { color: var(--accent); }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .page { padding: 0 20px 60px; }
+  .hero { padding: 48px 20px 40px; }
+  .flow-diagram { flex-direction: column; }
+  .flow-step::after { content: '↓'; position: static; display: block; margin: 8px auto 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ HERO ══════════ -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">⚡ Complete Power BI Masterclass</div>
+    <h1>Build a <em>Classic Power BI</em> Report — From Raw Data to Auto-Refreshing Dashboard</h1>
+    <p class="hero-sub">Step-by-step guide to connecting Excel, CSV, or Google Sheets as a live backend — all KPIs, formulas, and charts auto-populate when your data updates. Zero manual work.</p>
+    <div class="hero-meta">
+      <span>By <strong>Ram Varadaraj</strong> · AI Marketing Strategist</span>
+      <span>Reading time: <strong>~18 minutes</strong></span>
+      <span>Level: <strong>Beginner → Advanced</strong></span>
+      <span>Tools: <strong>Power BI Desktop · Excel · Google Sheets</strong></span>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════ BODY ══════════ -->
+<div class="page">
+
+  <!-- TOC -->
+  <nav class="toc">
+    <div class="toc-title">📋 Table of Contents</div>
+    <ol>
+      <li><a href="#overview">What You'll Build — Overview & Architecture</a></li>
+      <li><a href="#excel-csv">Part 1 — Connecting a Standalone Excel or CSV File</a></li>
+      <li><a href="#data-model">Part 2 — Building the Data Model & Relationships</a></li>
+      <li><a href="#dax-kpi">Part 3 — Auto-Calculated KPIs with DAX (No Manual Entry)</a></li>
+      <li><a href="#visuals">Part 4 — Modern Charts & Visualizations</a></li>
+      <li><a href="#google-sheets">Part 5 — Connecting Google Sheets as a Live Backend</a></li>
+      <li><a href="#auto-refresh">Part 6 — Auto-Refresh & Scheduled Updates</a></li>
+      <li><a href="#publish">Part 7 — Publishing & Sharing the Report</a></li>
+      <li><a href="#checklist">Final Checklist</a></li>
+    </ol>
+  </nav>
+
+  <!-- OVERVIEW -->
+  <section class="section" id="overview">
+    <div class="section-tag">Overview</div>
+    <h2>What You'll Build</h2>
+    <p>This guide takes you from a raw data file (Excel, CSV, or Google Sheets) to a fully classic Power BI report — complete with auto-populating KPI cards, modern interactive charts, a filterable data table, and a live data connection that re-draws every visual the moment the backend data changes.</p>
+    <p>The key principle: <strong>you touch the data once — Power BI does the rest.</strong> No manually typing KPI values. No re-building formulas. No copy-pasting numbers. Everything is driven by DAX measures that auto-calculate from the source.</p>
+
+    <div class="flow-diagram">
+      <div class="flow-step">
+        <div class="flow-step-num">1</div>
+        <div class="flow-step-title">Raw Data</div>
+        <div class="flow-step-sub">Excel / CSV / Google Sheets</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">2</div>
+        <div class="flow-step-title">Power Query</div>
+        <div class="flow-step-sub">Clean & shape data</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">3</div>
+        <div class="flow-step-title">Data Model</div>
+        <div class="flow-step-sub">Relationships & tables</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">4</div>
+        <div class="flow-step-title">DAX Measures</div>
+        <div class="flow-step-sub">Auto KPIs & formulas</div>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">5</div>
+        <div class="flow-step-title">Report Canvas</div>
+        <div class="flow-step-sub">Charts, table, slicers</div>
+      </div>
+    </div>
+
+    <h3>KPIs that auto-populate</h3>
+    <div class="kpi-showcase">
+      <div class="kpi-card blue">
+        <div class="kpi-icon">💰</div>
+        <div class="kpi-label">Total Revenue</div>
+        <div class="kpi-value">₹24.6L</div>
+        <div class="kpi-badge up">↑ 18.4%</div>
+        <div class="kpi-hint">DAX: SUM(Revenue)</div>
+      </div>
+      <div class="kpi-card teal">
+        <div class="kpi-icon">🎯</div>
+        <div class="kpi-label">ROAS</div>
+        <div class="kpi-value">4.98×</div>
+        <div class="kpi-badge up">↑ 0.6×</div>
+        <div class="kpi-hint">DAX: Revenue / Spend</div>
+      </div>
+      <div class="kpi-card green">
+        <div class="kpi-icon">🔄</div>
+        <div class="kpi-label">Conversions</div>
+        <div class="kpi-value">3,965</div>
+        <div class="kpi-badge up">↑ 22%</div>
+        <div class="kpi-hint">DAX: SUM(Conversions)</div>
+      </div>
+      <div class="kpi-card coral">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-label">Avg CTR</div>
+        <div class="kpi-value">3.82%</div>
+        <div class="kpi-badge down">↓ 0.1%</div>
+        <div class="kpi-hint">DAX: Clicks / Impressions</div>
+      </div>
+      <div class="kpi-card purple">
+        <div class="kpi-icon">💸</div>
+        <div class="kpi-label">Cost / Conv.</div>
+        <div class="kpi-value">₹1,340</div>
+        <div class="kpi-badge up">↓ ₹90</div>
+        <div class="kpi-hint">DAX: Spend / Conversions</div>
+      </div>
+      <div class="kpi-card amber">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-label">MoM Growth</div>
+        <div class="kpi-value">+14.2%</div>
+        <div class="kpi-badge up">↑ trend</div>
+        <div class="kpi-hint">DAX: Time Intelligence</div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART 1: EXCEL / CSV -->
+  <section class="section" id="excel-csv">
+    <div class="section-tag blue">Part 1</div>
+    <h2>Connecting a Standalone Excel or CSV File</h2>
+    <p>Start with your raw file — no preprocessing needed. Power BI's Power Query engine cleans it inside the tool. Here is how to connect it step by step.</p>
+
+    <h3>Step 1 — Download & install Power BI Desktop</h3>
+    <p>Go to <strong>powerbi.microsoft.com</strong> → click <strong>Products → Power BI Desktop → Download free</strong>. Install it like any standard Windows app — no admin rights needed on most systems. You get the full tool for free, forever.</p>
+
+    <div class="callout tip">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body"><strong>No Windows?</strong> Power BI Desktop is Windows-only. Mac/Linux users: run it via a free Azure Virtual Machine, or use the browser-based <strong>app.powerbi.com</strong> with a free Microsoft account instead.</div>
+    </div>
+
+    <h3>Step 2 — Open Power BI and get data</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-title">Launch Power BI Desktop</div>
+        <div class="step-body"><p>Open the app. Dismiss the splash screen. You'll land on a blank report canvas with a grey "Add data to your report" message in the centre.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Click "Get Data" in the Home ribbon</div>
+        <div class="step-body">
+          <p>In the top ribbon, click <span class="inline-code">Home → Get Data → More…</span></p>
+          <p>For <strong>Excel</strong>: select <span class="inline-code">Excel Workbook</span> → browse to your file → click <strong>Open</strong>.</p>
+          <p>For <strong>CSV</strong>: select <span class="inline-code">Text/CSV</span> → browse to your file → click <strong>Open</strong>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-title">Select which sheets/tables to load</div>
+        <div class="step-body"><p>A Navigator panel opens showing all sheets/tabs in your file. Check the boxes next to each sheet you want. Click <strong>Transform Data</strong> (not Load) — this opens Power Query where you clean the data first.</p></div>
+      </div>
+    </div>
+
+    <h3>Step 3 — Clean data in Power Query (no formulas needed)</h3>
+    <p>Power Query is a visual data cleaning tool. You click buttons — it writes the code for you.</p>
+
+    <ul class="body-list">
+      <li><strong>Remove blank rows:</strong> Home → Remove Rows → Remove Blank Rows</li>
+      <li><strong>Fix data types:</strong> Click a column header → Change Type → select the right type (Date, Whole Number, Decimal, Text)</li>
+      <li><strong>Rename columns:</strong> Double-click any column header to rename</li>
+      <li><strong>Remove unnecessary columns:</strong> Right-click a column → Remove</li>
+      <li><strong>Trim whitespace:</strong> Select text columns → Transform → Trim</li>
+      <li><strong>Replace errors:</strong> Home → Replace Errors → type 0 or null</li>
+    </ul>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-body"><strong>Golden rule:</strong> Every column must have a correct data type before you close Power Query. Wrong types break all DAX calculations later.</div>
+    </div>
+
+    <h3>Step 4 — Close and Apply</h3>
+    <p>Click <span class="inline-code">Home → Close & Apply</span> in Power Query. Power BI loads the data into its model. You'll see the column names appear in the <strong>Fields</strong> panel on the right.</p>
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART 2: DATA MODEL -->
+  <section class="section" id="data-model">
+    <div class="section-tag teal">Part 2</div>
+    <h2>Building the Data Model & Relationships</h2>
+    <p>If you have more than one table (e.g. a Sales table and a Products table), Power BI needs to understand how they connect. This is the data model.</p>
+
+    <h3>Navigate to Model view</h3>
+    <p>Click the <strong>Model</strong> icon on the left sidebar (looks like three rectangles). You'll see your tables as boxes. Power BI often auto-detects relationships — look for lines connecting the boxes.</p>
+
+    <h3>Create a relationship manually</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-title">Drag the joining column</div>
+        <div class="step-body"><p>In Model view, click and drag the shared column from one table (e.g. <span class="inline-code">ProductID</span> in Sales) and drop it onto the same column in the other table (Products). A line appears.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Configure the relationship</div>
+        <div class="step-body"><p>Double-click the line. Set <strong>Cardinality</strong> to <span class="inline-code">Many to One (*:1)</span> — many sales rows link to one product. Set <strong>Cross-filter direction</strong> to <span class="inline-code">Single</span> for most cases.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Add a Date table (critical for time intelligence)</div>
+        <div class="step-body">
+          <p>Go to <span class="inline-code">Modeling → New Table</span> and paste this DAX:</p>
+          <div class="code-block"><span class="code-label">DAX</span><code><span class="kw">DateTable</span> = <span class="fn">CALENDARAUTO</span>()</code></div>
+          <p>Then add columns for Year, Month, Quarter by right-clicking the table and selecting <strong>New Column</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout note">
+      <div class="callout-icon">📌</div>
+      <div class="callout-body"><strong>Why a Date table matters:</strong> Without it, DAX time intelligence functions (MoM, YoY, YTD) won't work. Always link your fact table's date column to the Date table's Date column.</div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART 3: DAX KPIs -->
+  <section class="section" id="dax-kpi">
+    <div class="section-tag coral">Part 3</div>
+    <h2>Auto-Calculated KPIs with DAX — Zero Manual Entry</h2>
+    <p>DAX (Data Analysis Expressions) is Power BI's formula language. You write a measure once — it auto-calculates for every visual, every filter, every slicer selection. Here are the key KPIs you need, ready to paste.</p>
+
+    <div class="callout tip">
+      <div class="callout-icon">⚙️</div>
+      <div class="callout-body"><strong>How to add a measure:</strong> In the <strong>Fields</strong> panel, right-click your main table → <strong>New Measure</strong>. Type or paste the DAX formula → press Enter. The measure appears with a calculator icon. Drag it onto any visual.</div>
+    </div>
+
+    <h3>Core revenue & spend KPIs</h3>
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <span class="formula-name">Total Revenue</span>
+        <span class="formula-badge">Measure</span>
+      </div>
+      <div class="formula-desc">Sums the Revenue column across all rows in the current filter context.</div>
+      <div class="code-block" style="border-radius:0 0 10px 10px"><span class="code-label">DAX</span><code><span class="kw">Total Revenue</span> = <span class="fn">SUM</span>(<span class="str">Sales[Revenue]</span>)</code></div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <span class="formula-name">Total Ad Spend</span>
+        <span class="formula-badge">Measure</span>
+      </div>
+      <div class="formula-desc">Sums the Spend column. Adjust column name to match your sheet.</div>
+      <div class="code-block" style="border-radius:0 0 10px 10px"><span class="code-label">DAX</span><code><span class="kw">Total Spend</span> = <span class="fn">SUM</span>(<span class="str">Sales[Ad_Spend]</span>)</code></div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <span class="formula-name">ROAS (Return on Ad Spend)</span>
+        <span class="formula-badge">Measure</span>
+      </div>
+      <div class="formula-desc">Divides Revenue by Spend. DIVIDE() prevents the dreaded divide-by-zero error automatically.</div>
+      <div class="code-block" style="border-radius:0 0 10px 10px"><span class="code-label">DAX</span><code><span class="kw">ROAS</span> = <span class="fn">DIVIDE</span>(
+    [<span class="str">Total Revenue</span>],
+    [<span class="str">Total Spend</span>],
+    <span class="val">0</span>          <span class="cm">-- returns 0 if Spend is blank/zero</span>
+)</code></div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <span class="formula-name">Click-Through Rate (CTR)</span>
+        <span class="formula-badge">Measure</span>
+      </div>
+      <div class="formula-desc">Calculates CTR as a percentage. Format this measure as Percentage in the Measure Tools ribbon.</div>
+      <div class="code-block" style="border-radius:0 0 10px 10px"><span class="code-label">DAX</span><code><span class="kw">CTR</span> = <span class="fn">DIVIDE</span>(
+    <span class="fn">SUM</span>(<span class="str">Sales[Clicks]</span>),
+    <span class="fn">SUM</span>(<span class="str">Sales[Impressions]</span>),
+    <span class="val">0</span>
+)</code></div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <span class="formula-name">Cost Per Conversion</span>
+        <span class="formula-badge">Measure</span>
+      </div>
+      <div class="formula-desc">Average cost for each conversion. This auto-adjusts when any slicer (channel, region, date) is used.</div>
+      <div class="code-block" style="border-radius:0 0 10px 10px"><span class="code-label">DAX</span><code><span class="kw">Cost Per Conversion</span> = <span class="fn">DIVIDE</span>(
+    [<span class="str">Total Spend</span>],
+    <span class="fn">SUM</span>(<span class="str">Sales[Conversions]</span>),
+    <span class="val">0</span>
+)</code></div>
+    </div>
+
+    <h3>Time intelligence KPIs (Month-over-Month, Year-to-Date)</h3>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body"><strong>Prerequisite:</strong> These only work if you have a Date table linked to your fact table's date column, and the Date table is marked as a "Date Table" (right-click the DateTable → Mark as date table).</div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <span class="formula-name">Revenue — Previous Month</span>
+        <span class="formula-badge">Time Intelligence</span>
+      </div>
+      <div class="formula-desc">Pulls the revenue total from exactly one month prior. Used to calculate MoM growth.</div>
+      <div class="code-block" style="border-radius:0 0 10px 10px"><span class="code-label">DAX</span><code><span class="kw">Revenue PM</span> = <span class="fn">CALCULATE</span>(
+    [<span class="str">Total Revenue</span>],
+    <span class="fn">DATEADD</span>(<span class="str">DateTable[Date]</span>, <span class="val">-1</span>, <span class="fn">MONTH</span>)
+)</code></div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <span class="formula-name">Month-over-Month Growth %</span>
+        <span class="formula-badge">Time Intelligence</span>
+      </div>
+      <div class="formula-desc">Shows percentage growth vs. the previous month. This single measure powers the trend indicator in your KPI card.</div>
+      <div class="code-block" style="border-radius:0 0 10px 10px"><span class="code-label">DAX</span><code><span class="kw">MoM Growth %</span> = <span class="fn">DIVIDE</span>(
+    [<span class="str">Total Revenue</span>] - [<span class="str">Revenue PM</span>],
+    [<span class="str">Revenue PM</span>],
+    <span class="val">0</span>
+)</code></div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <span class="formula-name">Year-to-Date Revenue</span>
+        <span class="formula-badge">Time Intelligence</span>
+      </div>
+      <div class="formula-desc">Running cumulative revenue from Jan 1 of the current year to the selected date.</div>
+      <div class="code-block" style="border-radius:0 0 10px 10px"><span class="code-label">DAX</span><code><span class="kw">Revenue YTD</span> = <span class="fn">TOTALYTD</span>(
+    [<span class="str">Total Revenue</span>],
+    <span class="str">DateTable[Date]</span>
+)</code></div>
+    </div>
+
+    <h3>Adding KPI Cards to the canvas</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-title">Switch to Report view</div>
+        <div class="step-body"><p>Click the bar chart icon on the left sidebar to go back to the report canvas.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Add a Card visual</div>
+        <div class="step-body"><p>In the <strong>Visualizations</strong> pane → click the <strong>Card</strong> icon (rectangle with a number). A blank card appears on canvas.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Drag your measure into the card</div>
+        <div class="step-body"><p>From the <strong>Fields</strong> panel on the right, find your measure (e.g. <span class="inline-code">Total Revenue</span>) and drag it into the <strong>Fields</strong> well of the card in the Visualizations pane. The number auto-populates.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Format the card</div>
+        <div class="step-body"><p>Click the <strong>paintbrush icon</strong> in Visualizations → General → Background, Border, Shadow. Under <strong>Callout Value</strong>: change font, size, colour. Under <strong>Category Label</strong>: type your KPI name.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Use KPI visual for trend indicators</div>
+        <div class="step-body"><p>For MoM arrows (↑ green, ↓ red): use the <strong>KPI</strong> visual instead of Card. Add the metric to <strong>Value</strong>, the previous period to <strong>Target</strong>, and the date to <strong>Trend axis</strong>. Power BI renders the arrow and colour automatically.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART 4: VISUALS -->
+  <section class="section" id="visuals">
+    <div class="section-tag green">Part 4</div>
+    <h2>Modern Charts & Visualizations</h2>
+    <p>Here is how to add each key visual type and wire it to your measures. Every visual respects all active slicers — filter by channel, region, or date and every chart updates instantly.</p>
+
+    <div class="chart-mock">
+      <div class="chart-mock-title">Revenue by Channel — example layout</div>
+      <div class="bar-chart">
+        <div class="bar" style="height:75%;background:#1a56db">75</div>
+        <div class="bar" style="height:100%;background:#0d9488">100</div>
+        <div class="bar" style="height:55%;background:#7c3aed">55</div>
+        <div class="bar" style="height:40%;background:#e84c3d">40</div>
+      </div>
+      <div class="bar-labels">
+        <div class="bar-label">Social</div>
+        <div class="bar-label">Search</div>
+        <div class="bar-label">Email</div>
+        <div class="bar-label">Display</div>
+      </div>
+    </div>
+
+    <h3>Clustered Bar Chart — Revenue by Channel</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-title">Insert the visual</div>
+        <div class="step-body"><p>Visualizations pane → click <strong>Clustered bar chart</strong> icon.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Wire the fields</div>
+        <div class="step-body"><p>Drag <span class="inline-code">Channel</span> column → <strong>Y-axis</strong>. Drag <span class="inline-code">[Total Revenue]</span> measure → <strong>X-axis</strong>.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Format</div>
+        <div class="step-body"><p>Paintbrush → Bars → turn on <strong>Show data labels</strong>. Under <strong>Colors</strong>, set a consistent palette. Add a title: "Revenue by Channel".</p></div>
+      </div>
+    </div>
+
+    <h3>Line Chart — Monthly Revenue Trend</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-title">Insert & wire</div>
+        <div class="step-body"><p>Click <strong>Line chart</strong> in Visualizations. Drag <span class="inline-code">Month</span> (from DateTable) → <strong>X-axis</strong>. Drag <span class="inline-code">[Total Revenue]</span> → <strong>Y-axis</strong>. Drag <span class="inline-code">Channel</span> → <strong>Legend</strong> to get one line per channel.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Add MoM comparison line</div>
+        <div class="step-body"><p>Drag <span class="inline-code">[Revenue PM]</span> → <strong>Secondary Y-axis</strong> or as an additional line. Format it as dashed to differentiate from the primary line.</p></div>
+      </div>
+    </div>
+
+    <h3>Donut Chart — Spend Mix by Channel</h3>
+    <ul class="body-list">
+      <li>Click <strong>Donut chart</strong>. Drag <span class="inline-code">Channel</span> → <strong>Legend</strong>. Drag <span class="inline-code">[Total Spend]</span> → <strong>Values</strong>.</li>
+      <li>Format → Data labels → turn on percentages. Add a center label using a custom measure or text box showing "Ad Spend Mix".</li>
+    </ul>
+
+    <h3>Matrix Table — Channel × Month breakdown</h3>
+    <ul class="body-list">
+      <li>Click <strong>Matrix</strong> visual. Drag <span class="inline-code">Channel</span> → <strong>Rows</strong>. Drag <span class="inline-code">Month</span> → <strong>Columns</strong>. Drag your key measures (<span class="inline-code">[Total Revenue]</span>, <span class="inline-code">[ROAS]</span>, <span class="inline-code">[CTR]</span>) → <strong>Values</strong>.</li>
+      <li>Format → Conditional formatting → Background color on Revenue → gradient from white to blue (dark = high). This creates a heatmap effect in your table.</li>
+      <li>Enable <strong>Stepped layout</strong> for drill-down if you have Region → Channel hierarchy.</li>
+    </ul>
+
+    <h3>Slicers (filters) — make the dashboard interactive</h3>
+    <p>Slicers are dropdowns or buttons that filter all visuals simultaneously.</p>
+    <ul class="body-list">
+      <li><strong>Date slicer:</strong> Click <strong>Slicer</strong> visual. Drag your <span class="inline-code">DateTable[Date]</span> → Fields. Format → Slicer settings → Style → <strong>Between</strong> for a date range picker.</li>
+      <li><strong>Channel slicer:</strong> Another slicer visual. Drag <span class="inline-code">Channel</span> → Fields. Format → Style → <strong>Tile</strong> for clickable buttons instead of a dropdown.</li>
+      <li><strong>Region slicer:</strong> Same pattern. Use Dropdown style for compact display.</li>
+    </ul>
+
+    <div class="callout success">
+      <div class="callout-icon">🎉</div>
+      <div class="callout-body"><strong>Everything is now connected.</strong> Clicking "Social" in the Channel slicer instantly filters every KPI card, every chart, and the matrix table — all from a single click.</div>
+    </div>
+
+    <h3>Adding custom visuals (AppSource)</h3>
+    <p>Power BI has a marketplace of free custom visuals for modern aesthetics not available in the default set.</p>
+    <ul class="body-list">
+      <li>Click the <strong>…</strong> (three dots) at the bottom of the Visualizations pane → <strong>Get more visuals</strong>.</li>
+      <li>Recommended modern visuals: <strong>Bullet Chart</strong> (KPI vs target), <strong>Chiclet Slicer</strong> (pill-style filters), <strong>Sparkline</strong> (inline trend lines in tables), <strong>Sunburst</strong> (multi-level donut).</li>
+      <li>Click <strong>Add</strong> and the visual appears in your Visualizations pane permanently.</li>
+    </ul>
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART 5: GOOGLE SHEETS -->
+  <section class="section" id="google-sheets">
+    <div class="section-tag purple">Part 5</div>
+    <h2>Connecting Google Sheets as a Live Backend</h2>
+    <p>This is the most powerful setup: your team edits a Google Sheet → Power BI auto-refreshes → every visual, KPI, and chart updates without anyone touching the report.</p>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body"><strong>Important:</strong> Power BI Desktop connects to Google Sheets via the Web connector. You need to publish your sheet to the web first. This makes the data publicly readable via URL — do not use this with sensitive data unless you control access through Power BI's own permissions.</div>
+    </div>
+
+    <h3>Step 1 — Publish your Google Sheet to web</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-title">Open your Google Sheet</div>
+        <div class="step-body"><p>Go to <span class="inline-code">File → Share → Publish to web</span>.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Set the publish options</div>
+        <div class="step-body"><p>In the dialog: Link tab → select the specific sheet (not "Entire Document") → set format to <strong>Comma-separated values (.csv)</strong>. Click <strong>Publish</strong>. Copy the URL that appears.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Test the URL</div>
+        <div class="step-body"><p>Paste the URL in a browser. You should see raw CSV text. If yes, the connection will work in Power BI.</p></div>
+      </div>
+    </div>
+
+    <div class="formula-card">
+      <div class="formula-header">
+        <span class="formula-name">Google Sheets CSV Export URL format</span>
+        <span class="formula-badge">URL Template</span>
+      </div>
+      <div class="formula-desc">Replace the highlighted values with your actual Sheet ID and sheet name (gid number).</div>
+      <div class="code-block" style="border-radius:0 0 10px 10px"><span class="code-label">URL</span><code>https://docs.google.com/spreadsheets/d/<span class="kw">YOUR_SHEET_ID</span>/export
+  ?format=<span class="str">csv</span>
+  &sheet=<span class="val">gid_number</span>
+  &single=<span class="str">true</span></code></div>
+    </div>
+
+    <h3>Step 2 — Connect Power BI to the Google Sheets URL</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-title">Get Data → Web</div>
+        <div class="step-body"><p>In Power BI Desktop: <span class="inline-code">Home → Get Data → Web</span>. Paste your Google Sheets CSV URL. Click <strong>OK</strong>.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Choose Anonymous access</div>
+        <div class="step-body"><p>Power BI asks how to connect. Choose <strong>Anonymous</strong> (the sheet is published publicly via the URL). Click <strong>Connect</strong>.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Transform Data</div>
+        <div class="step-body"><p>Power Query opens showing your sheet data. Click <strong>Use First Row as Headers</strong> in the Home ribbon if needed. Clean data types exactly as in Part 1. Then <strong>Close & Apply</strong>.</p></div>
+      </div>
+    </div>
+
+    <h3>Step 3 — Set up incremental refresh for large sheets</h3>
+    <p>If your Google Sheet has thousands of rows that grow over time, use Power BI's <strong>Incremental Refresh</strong> to only load new rows on each refresh — dramatically faster.</p>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-title">Add RangeStart and RangeEnd parameters</div>
+        <div class="step-body"><p>In Power Query: <span class="inline-code">Home → Manage Parameters → New Parameter</span>. Create two parameters: <strong>RangeStart</strong> and <strong>RangeEnd</strong>, both of type <strong>Date/Time</strong>.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Filter your date column by these parameters</div>
+        <div class="step-body"><p>In the query, select your Date column → <span class="inline-code">Filter Rows → Custom Filter</span>. Set: Date ≥ RangeStart AND Date &lt; RangeEnd. Apply.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Configure incremental refresh policy</div>
+        <div class="step-body"><p>Back in Report view: right-click the table in Fields panel → <strong>Incremental refresh</strong>. Set <strong>Store rows from last</strong> (e.g. 2 years) and <strong>Refresh rows from last</strong> (e.g. 7 days). Click Apply.</p></div>
+      </div>
+    </div>
+
+    <div class="callout note">
+      <div class="callout-icon">📌</div>
+      <div class="callout-body"><strong>Alternative — Google Sheets connector (Power BI Service):</strong> When your report is published to powerbi.com, you can connect to Google Sheets natively via the <strong>Google Sheets data connector</strong> in the Service — no URL publishing needed. This uses OAuth and respects sheet-level permissions.</div>
+    </div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART 6: AUTO-REFRESH -->
+  <section class="section" id="auto-refresh">
+    <div class="section-tag blue">Part 6</div>
+    <h2>Auto-Refresh & Scheduled Updates</h2>
+    <p>Publishing to Power BI Service (powerbi.com) unlocks scheduled refresh — the report updates on a schedule without anyone opening Power BI Desktop.</p>
+
+    <h3>Publish to Power BI Service</h3>
+    <div class="steps">
+      <div class="step">
+        <div class="step-title">Sign in and Publish</div>
+        <div class="step-body"><p>In Power BI Desktop: <span class="inline-code">Home → Publish</span>. Sign in with your Microsoft account (free tier works). Choose <strong>My Workspace</strong>. Click <strong>Select</strong>. A link appears when done — click it to open in browser.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Set up a Data Gateway (for Excel / local CSV)</div>
+        <div class="step-body"><p>If your data source is a local file, download the <strong>Power BI On-premises data gateway</strong> from powerbi.microsoft.com/gateway. Install it on the computer where the file lives. It runs as a background service — no admin command prompt needed. In Power BI Service, go to <span class="inline-code">Settings → Manage gateways → Add data source</span> and link it.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-title">Configure scheduled refresh</div>
+        <div class="step-body"><p>In powerbi.com: find your dataset → click the three dots → <strong>Settings</strong> → <strong>Scheduled refresh</strong>. Toggle it ON. Set the frequency: up to 8 times/day on free tier, 48 times/day on Premium. Choose your timezone and specific times. Click <strong>Apply</strong>.</p></div>
+      </div>
+    </div>
+
+    <div class="highlight">
+      <h3>What happens when Google Sheets data changes</h3>
+      <p>You add new rows to your Google Sheet at 9 am. Power BI's scheduled refresh runs at 9:30 am. It fetches the updated CSV URL, runs all Power Query transforms, recalculates all DAX measures, and redraws every visual — automatically. Anyone with the report link sees the new data next time they open it. No manual steps required anywhere in this chain.</p>
+    </div>
+
+    <h3>Comparison: data source refresh capabilities</h3>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Feature</th>
+          <th>Excel (local)</th>
+          <th>CSV (local)</th>
+          <th>Google Sheets</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Auto-refresh in Service</td>
+          <td class="partial">Needs gateway</td>
+          <td class="partial">Needs gateway</td>
+          <td class="yes">Yes, direct</td>
+        </tr>
+        <tr>
+          <td>No gateway needed</td>
+          <td class="no">No</td>
+          <td class="no">No</td>
+          <td class="yes">Yes</td>
+        </tr>
+        <tr>
+          <td>Live edit by team</td>
+          <td class="partial">SharePoint only</td>
+          <td class="no">No</td>
+          <td class="yes">Yes, real-time</td>
+        </tr>
+        <tr>
+          <td>Handles large data</td>
+          <td class="yes">Yes (Power Query)</td>
+          <td class="yes">Yes (Power Query)</td>
+          <td class="partial">Up to 5M cells</td>
+        </tr>
+        <tr>
+          <td>Multiple sheets/tabs</td>
+          <td class="yes">Yes</td>
+          <td class="no">No (one file)</td>
+          <td class="yes">Yes (one URL each)</td>
+        </tr>
+        <tr>
+          <td>Data security control</td>
+          <td class="yes">Full</td>
+          <td class="yes">Full</td>
+          <td class="partial">URL is public</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <hr class="divider">
+
+  <!-- PART 7: PUBLISH -->
+  <section class="section" id="publish">
+    <div class="section-tag green">Part 7</div>
+    <h2>Publishing & Sharing the Report</h2>
+
+    <h3>Share a view-only link (no account needed)</h3>
+    <p>In Power BI Service: open your report → click <strong>Share</strong> → <strong>Embed</strong> → <strong>Publish to web (public)</strong>. This generates an iframe embed code and a public URL anyone can open — no Microsoft account required to view. Ideal for marketing dashboards shared with clients.</p>
+
+    <div class="callout warn">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body"><strong>Publish to web = fully public.</strong> Anyone with the link can see the report. Only use for non-sensitive data. For internal use, share via workspace instead — viewers need a Microsoft account but data stays private.</div>
+    </div>
+
+    <h3>Embed in a website or SharePoint</h3>
+    <p>Copy the iframe code from <span class="inline-code">File → Embed report → Website or portal</span>. Paste it in any HTML page or SharePoint web part. The report renders interactively inside your site — users can click slicers, hover charts, and drill down without leaving your page.</p>
+
+    <h3>Export for slide decks and PDFs</h3>
+    <ul class="body-list">
+      <li><strong>Export to PDF:</strong> File → Export → PDF. All pages export with current filter state.</li>
+      <li><strong>Export to PowerPoint:</strong> File → Export → PowerPoint. Each report page becomes a slide. Visuals are exported as images (not live) but KPI values reflect the current data.</li>
+      <li><strong>Email subscription:</strong> In Service, click Subscribe → set a schedule → Power BI emails a PDF/PNG snapshot of the report to your team automatically.</li>
+    </ul>
+  </section>
+
+  <hr class="divider">
+
+  <!-- CHECKLIST -->
+  <section class="section" id="checklist">
+    <div class="section-tag teal">Final Checklist</div>
+    <h2>Before You Publish — Complete Checklist</h2>
+    <ul class="checklist">
+      <li>All column data types correctly set in Power Query (Date, Number, Text)</li>
+      <li>Date table created and marked as Date Table in Model view</li>
+      <li>Date table linked to fact table's date column with a Many-to-One relationship</li>
+      <li>All KPI measures created as DAX Measures (not Calculated Columns)</li>
+      <li>DIVIDE() used in every division formula to prevent divide-by-zero errors</li>
+      <li>All KPI Cards, Charts, and Matrix wired to measures (not raw columns)</li>
+      <li>Date slicer, Channel slicer, and Region slicer added to canvas</li>
+      <li>Conditional formatting applied to Matrix table for heatmap effect</li>
+      <li>Report tested by clicking every slicer — all visuals should update</li>
+      <li>Mobile layout configured (View → Mobile layout) for phone viewing</li>
+      <li>Scheduled refresh set up in Power BI Service</li>
+      <li>Data gateway installed if source is a local Excel or CSV file</li>
+      <li>Report shared or embedded with correct permission level</li>
+    </ul>
+
+    <div class="callout success">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-body"><strong>You're live.</strong> Your team updates the Google Sheet or Excel file. Power BI refreshes on schedule. Every KPI, chart, and table auto-populates. No manual work. No copy-pasting. Just live, accurate data — always.</div>
+    </div>
+  </section>
+
+  <div class="tags" style="margin-top:48px">
+    <span class="tag active">Power BI</span>
+    <span class="tag">Google Sheets</span>
+    <span class="tag">DAX</span>
+    <span class="tag">KPI Dashboard</span>
+    <span class="tag">Excel</span>
+    <span class="tag">Data Visualization</span>
+    <span class="tag">Marketing Analytics</span>
+    <span class="tag">Auto-Refresh</span>
+    <span class="tag">Power Query</span>
+    <span class="tag">No-Code BI</span>
+  </div>
+
+</div><!-- /page -->
+
+<footer class="footer">
+  <p>Written by <strong>Ram Varadaraj</strong> · AI Marketing Strategist · Hyderabad, India</p>
+  <p style="margin-top:8px;font-size:12px">Power BI is a product of Microsoft Corporation. Google Sheets is a product of Google LLC. This guide is for educational purposes.</p>
+</footer>
+
+</body>
+</html>
